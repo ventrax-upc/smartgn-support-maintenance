@@ -10,6 +10,6 @@ GET `/technicians/{id}` returns an active technician. POST `/tickets/{id}/photos
 
 Internal POST `/internal/v1/events` requires the service credential and accepts CoverageCalculated envelopes with event_id, event_type, aggregate_id and payload. Duplicate event IDs must have equivalent business payloads; monetary representations are normalized and checked against the finalized diagnosis. Only real order references are stored.
 
-TechnicalVisitCompleted HTTP delivery uses eventId, visitId, accountId, meterId, completedAt and cost at Billing's `/internal/v1/technical-visits/completions`. Optional MQTT_URL, MQTT_USERNAME and MQTT_PASSWORD enable QoS 1 publication to smartgn/events/support/TechnicalVisitCompleted. Consumers must deduplicate. No delivery is represented as financial confirmation.
+TechnicalVisitCompleted HTTP delivery uses eventId, visitId, accountId, meterId, completedAt and cost at Payments's `/internal/v1/technical-visits/completions`. Optional MQTT_URL, MQTT_USERNAME and MQTT_PASSWORD enable QoS 1 publication to smartgn/events/support/TechnicalVisitCompleted. Consumers must deduplicate. No delivery is represented as financial confirmation.
 
 MQTT deployment requires an authenticated service principal allowed to publish smartgn/events/support/# and subscribe to smartgn/events/payments/CoverageCalculated. Configure a distinct MQTT_CLIENT_ID for each running instance. Operational events do not constitute notification-delivery confirmation.

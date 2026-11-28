@@ -43,7 +43,7 @@ public class TicketController {
                                 request.principalAccountId(),
                                 request.meterId(),
                                 request.subject(),
-                                request.description()));
+                                request.description(), Boolean.TRUE.equals(request.safetyCritical())));
     }
 
     @GetMapping

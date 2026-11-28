@@ -1496,6 +1496,71 @@
           }
         ]
       }
+    },
+    "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review": {
+      "post": {
+        "tags": [
+          "Technical visits"
+        ],
+        "summary": "Coordinate a corrective visit",
+        "description": "Requires SUPERADMIN, a completed visit on a resolved ticket, an intervention reason and a future availability interval. Preserves earlier assignments, diagnoses and costs. Assigns a different accredited technician when available.",
+        "operationId": "requestCorrectiveVisit",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "previousVisitId",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectiveVisitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechnicalVisit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, revoked or invalid IAM session."
+          },
+          "403": {
+            "description": "The current account does not have the required role, ownership or meter/function permission."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1586,6 +1651,13 @@
           "completedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "correctiveOfVisitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "correctiveReason": {
+            "type": "string"
           },
           "assignments": {
             "type": "array",
@@ -1732,6 +1804,9 @@
           "description": {
             "type": "string",
             "minLength": 1
+          },
+          "safetyCritical": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1782,8 +1857,37 @@
           "closedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "safetyCritical": {
+            "type": "boolean"
+          },
+          "proPriority": {
+            "type": "boolean"
           }
         }
+      },
+      "CorrectiveVisitRequest": {
+        "type": "object",
+        "properties": {
+          "requestedWindowStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestedWindowEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "reason",
+          "requestedWindowEnd",
+          "requestedWindowStart"
+        ]
       },
       "AddReplyRequest": {
         "type": "object",

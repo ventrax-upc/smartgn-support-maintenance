@@ -168,6 +168,15 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review",
+      "tag": "Technical visits",
+      "summary": "Coordinate a corrective visit",
+      "description": "Requires SUPERADMIN, a completed visit on a resolved ticket, an intervention reason and a future availability interval. Preserves earlier assignments, diagnoses and costs. Assigns a different accredited technician when available.",
+      "success": 201,
+      "security": "bearerAuth"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/support/visits/{visitId}/assign",
       "tag": "Technical visits",
       "summary": "Assign or reassign a technician",

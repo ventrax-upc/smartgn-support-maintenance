@@ -31,7 +31,7 @@ spring:
 smartgn:
   iam-url: ${IAM_BASE_URL:http://localhost:8080}
   installation-url: ${INSTALLATION_BASE_URL:http://localhost:8081}
-  billing-url: ${BILLING_BASE_URL:http://localhost:8083}
+  payments-url: ${PAYMENTS_BASE_URL:http://localhost:8083}
   internal-token: ${INTERNAL_SERVICE_TOKEN}
   photo-path: ${PHOTO_PATH:.local/photos}
 

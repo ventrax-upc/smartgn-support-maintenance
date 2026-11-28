@@ -31,6 +31,28 @@ public class TechnicalVisit {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    @Column(name = "corrective_of_visit_id", updatable = false)
+    private UUID correctiveOfVisitId;
+
+    @Column(name = "corrective_reason", length = 500, updatable = false)
+    private String correctiveReason;
+
+    public UUID getCorrectiveOfVisitId() {
+        return correctiveOfVisitId;
+    }
+
+    public String getCorrectiveReason() {
+        return correctiveReason;
+    }
+
+    public static TechnicalVisit corrective(UUID ticketId, UUID previousVisitId, String reason,
+                                            Instant windowStart, Instant windowEnd) {
+        var visit = new TechnicalVisit(ticketId, windowStart, windowEnd);
+        visit.correctiveOfVisitId = previousVisitId;
+        visit.correctiveReason = reason;
+        return visit;
+    }
+
     @Transient
     private java.util.List<com.ventrax.support.domain.model.entities.TechnicianAssignment>
             assignments = java.util.List.of();

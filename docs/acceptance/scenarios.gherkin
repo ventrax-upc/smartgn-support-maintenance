@@ -34,7 +34,7 @@ Feature: Support tickets, technical visits and service ratings
   Scenario: Complete a technical visit
     Given a technical visit is in progress
     When the final diagnosis and cost are recorded
-    Then Support completes the visit and makes its finalization information available to Billing
+    Then Support completes the visit and makes its finalization information available to Payments
 
   Scenario: Close and rate completed attention
     Given a support ticket is resolved and belongs to the principal user

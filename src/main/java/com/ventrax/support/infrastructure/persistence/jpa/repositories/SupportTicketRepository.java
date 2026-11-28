@@ -12,7 +12,10 @@ public interface SupportTicketRepository
                 com.ventrax.support.application.outbound.persistence.SupportTicketRepositoryPort {
     @org.springframework.data.jpa.repository.Query(
             "select t from SupportTicket t where (:admin=true or (t.principalAccountId=:principal"
-                    + " and t.meterId in :meters)) and (:status is null or t.status=:status)")
+                    + " and t.meterId in :meters)) and (:status is null or t.status=:status)"
+                    + " order by case when :admin=true and t.resolvedAt is null then"
+                    + " case when t.safetyCritical=true then 0 when t.proPriority=true then 1 else 2 end"
+                    + " else 3 end")
     org.springframework.data.domain.Page<SupportTicket> accessible(
             boolean admin,
             UUID principal,

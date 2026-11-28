@@ -14,12 +14,13 @@ import java.util.*;
 @Component
 public class AccessPolicy implements com.ventrax.support.application.outbound.AccessPort {
     private final JdbcTemplate db;
-    private final RestClient iam, installation;
+    private final RestClient iam, installation, payments;
 
     public AccessPolicy(
             JdbcTemplate db,
             @Value("${smartgn.iam-url}") String i,
             @Value("${smartgn.installation-url}") String m,
+            @Value("${smartgn.payments-url}") String paymentsUrl,
             @Value("${smartgn.internal-token}") String token) {
         this.db = db;
         var f =
@@ -34,12 +35,25 @@ public class AccessPolicy implements com.ventrax.support.application.outbound.Ac
                         .requestFactory(f)
                         .defaultHeader("Authorization", "Bearer " + token)
                         .build();
+        payments = RestClient.builder().baseUrl(paymentsUrl).requestFactory(f)
+                .defaultHeader("Authorization", "Bearer " + token).build();
         installation =
                 RestClient.builder()
                         .baseUrl(m)
                         .requestFactory(f)
                         .defaultHeader("Authorization", "Bearer " + token)
                         .build();
+    }
+
+    @Override
+    public boolean proActive(UUID accountId) {
+        try {
+            var entitlement = payments.get().uri("/internal/v1/accounts/{id}/entitlements", accountId)
+                    .retrieve().body(Map.class);
+            return entitlement != null && Boolean.TRUE.equals(entitlement.get("proActive"));
+        } catch (org.springframework.web.client.RestClientException failure) {
+            return false;
+        }
     }
 
     public java.util.Set<UUID> permittedMeters(String function) {

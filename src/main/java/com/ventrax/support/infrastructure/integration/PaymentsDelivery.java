@@ -8,13 +8,13 @@ import org.springframework.web.client.RestClient;
 
 @Component
 @EnableScheduling
-public class BillingDelivery {
+public class PaymentsDelivery {
     private final JdbcTemplate db;
-    private final RestClient billing;
+    private final RestClient payments;
 
-    public BillingDelivery(
+    public PaymentsDelivery(
             JdbcTemplate db,
-            @Value("${smartgn.billing-url}") String url,
+            @Value("${smartgn.payments-url}") String url,
             @Value("${smartgn.internal-token}") String token) {
         this.db = db;
         var f =
@@ -23,7 +23,7 @@ public class BillingDelivery {
                                 .connectTimeout(java.time.Duration.ofSeconds(2))
                                 .build());
         f.setReadTimeout(java.time.Duration.ofSeconds(3));
-        billing =
+        payments =
                 RestClient.builder()
                         .baseUrl(url)
                         .requestFactory(f)
@@ -40,7 +40,7 @@ public class BillingDelivery {
                             + " support_outbox where delivered_at is null and next_attempt<=now()"
                             + " order by created_at limit 10 for update skip locked) returning *"))
             try {
-                billing.post()
+                payments.post()
                         .uri("/internal/v1/technical-visits/completions")
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .body(row.get("payload"))

@@ -39,6 +39,15 @@ public class TechnicalVisitController {
                                 request.requestedWindowEnd()));
     }
 
+    @PostMapping("/tickets/{ticketId}/visits/{previousVisitId}/corrective-review")
+    public ResponseEntity<TechnicalVisit> requestCorrectiveVisit(
+            @PathVariable UUID ticketId, @PathVariable UUID previousVisitId,
+            @jakarta.validation.Valid @RequestBody CorrectiveVisitRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(commandService.requestCorrectiveVisit(
+                ticketId, previousVisitId, request.reason(),
+                request.requestedWindowStart(), request.requestedWindowEnd()));
+    }
+
     @GetMapping("/tickets/{ticketId}/visits")
     public ResponseEntity<List<TechnicalVisit>> getVisitsByTicket(
             @PathVariable UUID ticketId,
