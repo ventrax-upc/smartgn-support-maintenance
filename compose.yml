@@ -21,7 +21,7 @@ services:
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set service token}
       IAM_BASE_URL: ${IAM_BASE_URL:-http://host.docker.internal:8080}
       INSTALLATION_BASE_URL: ${INSTALLATION_BASE_URL:-http://host.docker.internal:8081}
-      BILLING_BASE_URL: ${BILLING_BASE_URL:-http://host.docker.internal:8083}
+      PAYMENTS_BASE_URL: ${PAYMENTS_BASE_URL:-http://host.docker.internal:8083}
       MQTT_URL: ${MQTT_URL:-}
       MQTT_USERNAME: ${MQTT_USERNAME:-support-service}
       MQTT_PASSWORD: ${MQTT_PASSWORD:-}

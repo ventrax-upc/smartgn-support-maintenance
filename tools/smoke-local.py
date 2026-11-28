@@ -1,4 +1,4 @@
-"""Local acceptance against real IAM/Installation/Billing. Purchase and delivery are explicit fixtures."""
+"""Local acceptance against real IAM/Installation/Payments. Purchase and delivery are explicit fixtures."""
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError,URLError
 from pathlib import Path
@@ -103,7 +103,7 @@ assert sorted(statuses)==[201,409],statuses
 check('Concurrent rating creates one result')
 statement=eventually(lambda:call('GET','/api/v1/technical-statements/'+vid,auth=owner,base='http://localhost:28083'))
 assert float(statement['cost'])==20
-check('Durable HTTP completion reaches real Billing')
+check('Durable HTTP completion reaches real Payments')
 eventually(lambda:call('GET',root+'/visits/'+vid+'/diagnosis',auth=owner).get('billingReferenceId')==statement['order_id'])
 check('Automatic durable CoverageCalculated HTTP return without MQTT')
 event={'event_id':str(uuid.uuid4()),'event_type':'CoverageCalculated' ,'aggregate_id':vid,'payload':{'visitId':vid,'accountId':account,'cost':statement['cost'],'balance':statement['balance'],'covered':statement['covered'],'orderId':statement['order_id']}}
@@ -112,7 +112,7 @@ call('POST','/internal/v1/events',event,service)
 call('POST','/internal/v1/events',{**event,'payload':{**event['payload'],'cost':999}},service,expected=409)
 diagnosis=call('GET',root+'/visits/'+vid+'/diagnosis',auth=owner)
 assert diagnosis['billingReferenceId']==statement['order_id']
-check('Actual Billing reference, idempotent receipt and conflicting event rejection')
+check('Actual Payments reference, idempotent receipt and conflicting event rejection')
 foreign_email='foreign-'+uuid.uuid4().hex+'@example.test'
 call('POST','/internal/v1/accounts/purchase-confirmations',{'eventId':str(uuid.uuid4()),'purchaseOrderId':str(uuid.uuid4()),'email':foreign_email,'firstName':'Foreign','lastName':'Verification','confirmed':True},service,base=IAM)
 foreign=activate(foreign_email,password)

@@ -31,11 +31,18 @@ public class SupportResources {
             UUID principalAccountId,
             @NotNull UUID meterId,
             @NotBlank @Size(max = 180) String subject,
-            @NotBlank String description) {}
+            @NotBlank String description,
+            Boolean safetyCritical) {}
 
     public record AddReplyRequest(UUID authorAccountId, @NotBlank String body, Boolean resolve) {}
 
     public record RequestVisitRequest(Instant requestedWindowStart, Instant requestedWindowEnd) {}
+
+    public record CorrectiveVisitRequest(
+            @jakarta.validation.constraints.NotNull Instant requestedWindowStart,
+            @jakarta.validation.constraints.NotNull Instant requestedWindowEnd,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 500)
+            String reason) {}
 
     public record AssignTechnicianRequest(@NotNull UUID technicianId, @NotBlank String reason) {}
 

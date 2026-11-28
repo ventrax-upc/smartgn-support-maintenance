@@ -111,7 +111,7 @@ public class SupportCommandService {
     }
 
     public SupportTicket createTicket(
-            UUID principalAccountId, UUID meterId, String subject, String description) {
+            UUID principalAccountId, UUID meterId, String subject, String description, boolean safetyCritical) {
         UUID accountId = access.meter(meterId, "USE_TICKETS");
         access.identity(principalAccountId, accountId);
         if (subject == null
@@ -120,7 +120,9 @@ public class SupportCommandService {
                 || description == null
                 || description.isBlank())
             throw new IllegalArgumentException("Subject and description required");
-        var result = ticketRepo.save(new SupportTicket(accountId, meterId, subject, description));
+        var ticket = new SupportTicket(accountId, meterId, subject, description);
+        ticket.setPriority(safetyCritical, access.proActive(accountId));
+        var result = ticketRepo.save(ticket);
         audit("TicketCreated", result.getTicketId());
         return result;
     }
@@ -180,6 +182,49 @@ public class SupportCommandService {
         return visit;
     }
 
+    public TechnicalVisit requestCorrectiveVisit(UUID ticketId, UUID previousVisitId, String reason,
+                                                Instant windowStart, Instant windowEnd) {
+        access.admin();
+        db.queryForList("select ticket_id from support_tickets where ticket_id=? for update", ticketId);
+        var ticket = ticketRepo.findById(ticketId).orElseThrow();
+        var previous = visitRepo.findById(previousVisitId).orElseThrow();
+        if (!ticketId.equals(previous.getTicketId()) || previous.getStatus() != VisitStatus.COMPLETED)
+            throw new IllegalStateException("Corrective review requires a completed visit on this ticket");
+        if (reason == null || reason.isBlank() || reason.length() > 500)
+            throw new IllegalArgumentException("Corrective review reason is required");
+        var existing = db.queryForList("""
+                select visit_id from technical_visits where corrective_of_visit_id=?
+                """, previousVisitId);
+        if (!existing.isEmpty()) {
+            var visit = visitRepo.findById((UUID) existing.getFirst().get("visit_id")).orElseThrow();
+            if (!reason.equals(visit.getCorrectiveReason())
+                    || !java.util.Objects.equals(windowStart, visit.getRequestedWindowStart())
+                    || !java.util.Objects.equals(windowEnd, visit.getRequestedWindowEnd()))
+                throw new IllegalStateException("Corrective visit already exists for this intervention");
+            return visit;
+        }
+        if (windowStart == null || windowEnd == null
+                || !windowStart.isBefore(windowEnd) || windowStart.isBefore(Instant.now()))
+            throw new IllegalArgumentException("Invalid availability window");
+        ticket.requestCorrectiveVisit();
+        var visit = visitRepo.saveAndFlush(
+                TechnicalVisit.corrective(ticketId, previousVisitId, reason, windowStart, windowEnd));
+        var technicians = db.queryForList("""
+                select t.technician_id from technicians t where t.active and t.available
+                  and nullif(btrim(t.accreditation_code), '') is not null
+                  and not exists (
+                    select 1 from technician_assignments a
+                    where a.visit_id=? and a.technician_id=t.technician_id
+                  )
+                order by t.technician_id for update of t skip locked limit 1
+                """, previousVisitId);
+        if (!technicians.isEmpty())
+            assignTechnician(visit.getVisitId(), (UUID) technicians.getFirst().get("technician_id"),
+                    "Corrective visit assignment");
+        audit("CorrectiveVisitRequested", visit.getVisitId());
+        return visit;
+    }
+
     public TechnicianAssignment assignTechnician(UUID visitId, UUID technicianId) {
         return assignTechnician(visitId, technicianId, "Automatic assignment");
     }
@@ -203,6 +248,14 @@ public class SupportCommandService {
 
         if (!Boolean.TRUE.equals(tech.getActive()) || !Boolean.TRUE.equals(tech.getAvailable()))
             throw new IllegalStateException("Technician unavailable");
+        if (visit.getCorrectiveOfVisitId() != null) {
+            var previouslyAssigned = db.queryForObject("""
+                    select exists(select 1 from technician_assignments where visit_id=? and technician_id=?)
+                    """, Boolean.class, visit.getCorrectiveOfVisitId(), technicianId);
+            if (Boolean.TRUE.equals(previouslyAssigned) || tech.getAccreditationCode() == null
+                    || tech.getAccreditationCode().isBlank())
+                throw new IllegalStateException("Corrective visit requires a different accredited technician");
+        }
         var old =
                 db.queryForList(
                         "update technician_assignments set active=false where visit_id=? and active"

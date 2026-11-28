@@ -9,6 +9,8 @@ public interface AccessPort {
 
     void admin();
 
+    boolean proActive(UUID accountId);
+
     UUID meter(UUID meter, String function);
 
     void identity(UUID supplied, UUID actual);

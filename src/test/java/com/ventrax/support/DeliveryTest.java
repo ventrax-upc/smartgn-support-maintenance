@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.sun.net.httpserver.HttpServer;
-import com.ventrax.support.infrastructure.integration.BillingDelivery;
+import com.ventrax.support.infrastructure.integration.PaymentsDelivery;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -38,7 +38,7 @@ class DeliveryTest {
             when(db.queryForList(anyString()))
                     .thenReturn(List.of(Map.of("id", id, "payload", payload)));
             var worker =
-                    new BillingDelivery(
+                    new PaymentsDelivery(
                             db, "http://127.0.0.1:" + server.getAddress().getPort(), "test");
             worker.deliver();
             verify(db, never()).update(contains("delivered_at=now"), eq(id));

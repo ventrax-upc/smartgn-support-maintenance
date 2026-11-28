@@ -40,6 +40,25 @@ public class SupportTicket {
     @Column(name = "closed_at")
     private Instant closedAt;
 
+    @Column(nullable = false)
+    private boolean safetyCritical;
+
+    @Column(nullable = false)
+    private boolean proPriority;
+
+    public void setPriority(boolean safetyCritical, boolean proPriority) {
+        this.safetyCritical = safetyCritical;
+        this.proPriority = proPriority;
+    }
+
+    public boolean isSafetyCritical() {
+        return safetyCritical;
+    }
+
+    public boolean isProPriority() {
+        return proPriority;
+    }
+
     public SupportTicket() {}
 
     public SupportTicket(UUID principalAccountId, UUID meterId, String subject, String message) {
@@ -64,6 +83,13 @@ public class SupportTicket {
     public void requestVisit() {
         requireMutable();
         status = TicketStatus.VISIT_REQUESTED;
+    }
+
+    public void requestCorrectiveVisit() {
+        if (status != TicketStatus.RESOLVED)
+            throw new IllegalStateException("Corrective review requires a resolved ticket");
+        status = TicketStatus.VISIT_REQUESTED;
+        resolvedAt = null;
     }
 
     public void markResolved() {

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Manages knowledge articles, accredited technicians, tickets, photos, appointments, diagnoses, closures and ratings. Delivers completed visit events to Billing.
+Manages knowledge articles, accredited technicians, tickets, photos, appointments, diagnoses, closures and ratings. Delivers completed visit events to Payments.
 
 **Stack**  Java 25, Spring Boot, PostgreSQL, Flyway.
 
