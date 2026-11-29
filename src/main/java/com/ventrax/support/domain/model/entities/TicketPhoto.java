@@ -1,5 +1,6 @@
 package com.ventrax.support.domain.model.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.time.Instant;
@@ -19,6 +20,9 @@ public class TicketPhoto {
     @Column(name = "object_reference", nullable = false)
     private String objectReference;
 
+    @Column(name = "original_filename", length = 255)
+    private String originalFilename;
+
     @Column(name = "uploaded_by_account_id", nullable = false)
     private UUID uploadedByAccountId;
 
@@ -27,9 +31,10 @@ public class TicketPhoto {
 
     public TicketPhoto() {}
 
-    public TicketPhoto(UUID ticketId, String objectReference, UUID uploadedByAccountId) {
+    public TicketPhoto(UUID ticketId, String objectReference, String originalFilename, UUID uploadedByAccountId) {
         this.ticketId = ticketId;
         this.objectReference = objectReference;
+        this.originalFilename = originalFilename;
         this.uploadedByAccountId = uploadedByAccountId;
         this.uploadedAt = Instant.now();
     }
@@ -42,8 +47,13 @@ public class TicketPhoto {
         return ticketId;
     }
 
+    @JsonIgnore
     public String getObjectReference() {
         return objectReference;
+    }
+
+    public String getOriginalFilename() {
+        return originalFilename;
     }
 
     public UUID getUploadedByAccountId() {

@@ -10,7 +10,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8082",
+      "url": "http://127.0.0.1:8082",
       "description": "Generated server url"
     }
   ],
@@ -410,6 +410,16 @@
             }
           },
           {
+            "name": "recentActivity",
+            "in": "query",
+            "description": "Sort the administrator queue by last activity instead of priority.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "description": "Zero-based page index. Default: 0.",
@@ -618,6 +628,71 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RequestVisitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechnicalVisit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired, revoked or invalid IAM session."
+          },
+          "403": {
+            "description": "The current account does not have the required role, ownership or meter/function permission."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review": {
+      "post": {
+        "tags": [
+          "Technical visits"
+        ],
+        "summary": "Coordinate a corrective visit",
+        "description": "Requires SUPERADMIN, a completed visit on a resolved ticket, an intervention reason and a future availability interval. Preserves earlier assignments, diagnoses and costs. Assigns a different accredited technician when available.",
+        "operationId": "requestCorrectiveVisit",
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "previousVisitId",
+            "in": "path",
+            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectiveVisitRequest"
               }
             }
           },
@@ -1496,71 +1571,6 @@
           }
         ]
       }
-    },
-    "/api/v1/support/tickets/{ticketId}/visits/{previousVisitId}/corrective-review": {
-      "post": {
-        "tags": [
-          "Technical visits"
-        ],
-        "summary": "Coordinate a corrective visit",
-        "description": "Requires SUPERADMIN, a completed visit on a resolved ticket, an intervention reason and a future availability interval. Preserves earlier assignments, diagnoses and costs. Assigns a different accredited technician when available.",
-        "operationId": "requestCorrectiveVisit",
-        "parameters": [
-          {
-            "name": "ticketId",
-            "in": "path",
-            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "previousVisitId",
-            "in": "path",
-            "description": "Resource UUID. Possession of an identifier does not replace authorization.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CorrectiveVisitRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Resource created.",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/TechnicalVisit"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, expired, revoked or invalid IAM session."
-          },
-          "403": {
-            "description": "The current account does not have the required role, ownership or meter/function permission."
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
     }
   },
   "components": {
@@ -1850,6 +1860,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "resolvedAt": {
             "type": "string",
             "format": "date-time"
@@ -1984,7 +1998,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "objectReference": {
+          "originalFilename": {
             "type": "string"
           },
           "uploadedByAccountId": {

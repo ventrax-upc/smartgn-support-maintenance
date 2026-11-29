@@ -13,11 +13,12 @@ public interface SupportTicketRepository
     @org.springframework.data.jpa.repository.Query(
             "select t from SupportTicket t where (:admin=true or (t.principalAccountId=:principal"
                     + " and t.meterId in :meters)) and (:status is null or t.status=:status)"
-                    + " order by case when :admin=true and t.resolvedAt is null then"
+                    + " order by case when :admin=true and :byActivity=false and t.resolvedAt is null then"
                     + " case when t.safetyCritical=true then 0 when t.proPriority=true then 1 else 2 end"
                     + " else 3 end")
     org.springframework.data.domain.Page<SupportTicket> accessible(
             boolean admin,
+            boolean byActivity,
             UUID principal,
             java.util.Collection<UUID> meters,
             com.ventrax.support.domain.model.valueobjects.TicketStatus status,
