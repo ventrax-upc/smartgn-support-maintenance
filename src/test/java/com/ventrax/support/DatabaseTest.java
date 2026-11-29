@@ -26,7 +26,7 @@ class DatabaseTest {
                 var s = c.createStatement()) {
             var r = s.executeQuery("select count(*) from flyway_schema_history where success");
             r.next();
-            assertEquals(6, r.getInt(1));
+            assertEquals(8, r.getInt(1));
             assertThrows(
                     java.sql.SQLException.class,
                     () ->
