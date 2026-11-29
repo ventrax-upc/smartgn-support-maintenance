@@ -15,6 +15,7 @@ public interface SupportTicketRepositoryPort {
 
     org.springframework.data.domain.Page<SupportTicket> accessible(
             boolean admin,
+            boolean byActivity,
             UUID principal,
             java.util.Collection<UUID> meters,
             com.ventrax.support.domain.model.valueobjects.TicketStatus status,

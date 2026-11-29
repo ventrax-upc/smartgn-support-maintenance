@@ -59,14 +59,16 @@ public class SupportQueryService {
     private com.ventrax.support.application.outbound.AccessPort access;
 
     public org.springframework.data.domain.Page<SupportTicket> tickets(
-            String status, int page, int size) {
+            String status, int page, int size, boolean recentActivity) {
         if (page < 0 || size < 1 || size > 100)
             throw new IllegalArgumentException("Invalid pagination");
         boolean admin = "SUPERADMIN".equals(access.actor().get("role"));
         var meters =
                 admin ? java.util.Set.of(new UUID(0, 0)) : access.permittedMeters("USE_TICKETS");
+        boolean byActivity = admin && recentActivity;
         return ticketRepo.accessible(
                 admin,
+                byActivity,
                 java.util.UUID.fromString(
                         java.util.Objects.toString(
                                 access.actor().get("principalAccountId"),
@@ -79,7 +81,7 @@ public class SupportQueryService {
                 org.springframework.data.domain.PageRequest.of(
                         page,
                         size,
-                        org.springframework.data.domain.Sort.by("createdAt", "ticketId")
+                        org.springframework.data.domain.Sort.by(byActivity ? "updatedAt" : "createdAt", "ticketId")
                                 .descending()));
     }
 

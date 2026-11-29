@@ -34,6 +34,9 @@ public class SupportTicket {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
     @Column(name = "resolved_at")
     private Instant resolvedAt;
 
@@ -68,6 +71,7 @@ public class SupportTicket {
         this.message = message;
         this.status = TicketStatus.OPEN;
         this.createdAt = Instant.now();
+        this.updatedAt = createdAt;
     }
 
     public void requireMutable() {
@@ -78,17 +82,20 @@ public class SupportTicket {
     public void writtenSupport() {
         requireMutable();
         if (status == TicketStatus.OPEN) status = TicketStatus.WRITTEN_SUPPORT;
+        updatedAt = Instant.now();
     }
 
     public void requestVisit() {
         requireMutable();
         status = TicketStatus.VISIT_REQUESTED;
+        updatedAt = Instant.now();
     }
 
     public void requestCorrectiveVisit() {
         if (status != TicketStatus.RESOLVED)
             throw new IllegalStateException("Corrective review requires a resolved ticket");
         status = TicketStatus.VISIT_REQUESTED;
+        updatedAt = Instant.now();
         resolvedAt = null;
     }
 
@@ -96,6 +103,7 @@ public class SupportTicket {
         requireMutable();
         status = TicketStatus.RESOLVED;
         resolvedAt = Instant.now();
+        updatedAt = resolvedAt;
     }
 
     public void close() {
@@ -103,6 +111,7 @@ public class SupportTicket {
             throw new IllegalStateException("Only resolved tickets can close");
         status = TicketStatus.CLOSED;
         closedAt = Instant.now();
+        updatedAt = closedAt;
     }
 
     public UUID getTicketId() {
@@ -131,6 +140,10 @@ public class SupportTicket {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 
     public Instant getResolvedAt() {

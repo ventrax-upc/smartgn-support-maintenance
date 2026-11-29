@@ -142,7 +142,7 @@ public class SupportCommandService {
         return replyRepo.save(new TicketReply(ticketId, authorId, body));
     }
 
-    public TicketPhoto addPhoto(UUID ticketId, String objectReference, UUID uploadedByAccountId) {
+    public TicketPhoto addPhoto(UUID ticketId, String objectReference, String originalFilename, UUID uploadedByAccountId) {
         db.queryForList(
                 "select ticket_id from support_tickets where ticket_id=? for update", ticketId);
         ticketRepo
@@ -152,7 +152,7 @@ public class SupportCommandService {
         access.identity(uploadedByAccountId, uploaderId);
         ticketRepo.findById(ticketId).orElseThrow().writtenSupport();
         audit("TicketPhotoAdded", ticketId);
-        return photoRepo.save(new TicketPhoto(ticketId, objectReference, uploaderId));
+        return photoRepo.save(new TicketPhoto(ticketId, objectReference, originalFilename, uploaderId));
     }
 
     public TechnicalVisit requestVisit(UUID ticketId, Instant windowStart, Instant windowEnd) {

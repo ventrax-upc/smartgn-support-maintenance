@@ -49,9 +49,11 @@ public class TicketController {
     @GetMapping
     public ResponseEntity<List<SupportTicket>> getTickets(
             @RequestParam(required = false) String status,
+            @io.swagger.v3.oas.annotations.Parameter(description = "Sort the administrator queue by last activity instead of priority.")
+            @RequestParam(defaultValue = "false") boolean recentActivity,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        var result = queryService.tickets(status, page, size);
+        var result = queryService.tickets(status, page, size, recentActivity);
         return ResponseEntity.ok()
                 .header("X-Total-Count", Long.toString(result.getTotalElements()))
                 .header("X-Page", Integer.toString(page))
@@ -97,11 +99,22 @@ public class TicketController {
         String ref = photos.save(file);
         try {
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(commandService.addPhoto(ticketId, ref, uploadedByAccountId));
+                    .body(commandService.addPhoto(ticketId, ref, originalFilename(file), uploadedByAccountId));
         } catch (RuntimeException e) {
             photos.delete(ref);
             throw e;
         }
+    }
+
+    private static String originalFilename(MultipartFile file) {
+        String name = file.getOriginalFilename();
+        if (name == null) return null;
+        name = name.replace('\\', '/');
+        name = name.substring(name.lastIndexOf('/') + 1).replaceAll("\\p{Cntrl}", "").strip();
+        if (name.isEmpty() || name.equals(".") || name.equals("..")) return null;
+        return name.codePointCount(0, name.length()) <= 255
+                ? name
+                : name.substring(0, name.offsetByCodePoints(0, 255));
     }
 
     @GetMapping("/{ticketId}/photos/{photoId}/download")
@@ -119,6 +132,7 @@ public class TicketController {
                 .header(
                         "Content-Type",
                         photo.getObjectReference().endsWith(".png") ? "image/png" : "image/jpeg")
+                .header("Cache-Control", "private, no-store")
                 .header("X-Content-Type-Options", "nosniff")
                 .body(photos.read(photo.getObjectReference()));
     }
