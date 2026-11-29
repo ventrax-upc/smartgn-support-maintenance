@@ -52,6 +52,7 @@ public class MqttDelivery implements AutoCloseable {
                                 new org.eclipse.paho.client.mqttv3.persist.MemoryPersistence());
             if (!client.isConnected()) {
                 var options = new MqttConnectOptions();
+                options.setHttpsHostnameVerificationEnabled(true);
                 options.setUserName(user);
                 options.setPassword(password.toCharArray());
                 options.setConnectionTimeout(3);
