@@ -78,6 +78,7 @@ public class TechnicianController {
         return ResponseEntity.ok(
                 commandService.updateTechnician(
                         technicianId,
+                        request.fullName(),
                         request.accreditationCode(),
                         request.specialty(),
                         request.email(),

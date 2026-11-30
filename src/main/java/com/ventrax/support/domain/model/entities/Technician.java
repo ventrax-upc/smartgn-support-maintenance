@@ -52,12 +52,17 @@ public class Technician {
     }
 
     public void updateDetails(
+            String fullName,
             String accreditationCode,
             String specialty,
             String email,
             String phone,
             Boolean available,
             Boolean active) {
+        if (fullName != null) {
+            if (fullName.isBlank()) throw new IllegalArgumentException("Full name is required");
+            this.fullName = fullName.strip();
+        }
         if (accreditationCode != null) this.accreditationCode = accreditationCode;
         if (specialty != null) this.specialty = specialty;
         if (email != null) this.email = email;

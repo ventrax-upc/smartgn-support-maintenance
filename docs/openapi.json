@@ -1578,6 +1578,11 @@
       "UpdateTechnicianRequest": {
         "type": "object",
         "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
           "accreditationCode": {
             "type": "string"
           },

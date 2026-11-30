@@ -20,6 +20,7 @@ public class SupportResources {
             @NotBlank @Size(max = 30) String phone) {}
 
     public record UpdateTechnicianRequest(
+            @jakarta.validation.constraints.Size(max = 120) String fullName,
             String accreditationCode,
             String specialty,
             String email,
