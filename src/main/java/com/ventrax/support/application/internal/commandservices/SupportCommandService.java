@@ -89,6 +89,7 @@ public class SupportCommandService {
 
     public Technician updateTechnician(
             UUID technicianId,
+            String fullName,
             String accreditationCode,
             String specialty,
             String email,
@@ -106,7 +107,7 @@ public class SupportCommandService {
                                 technicianId)
                         .isEmpty())
             throw new IllegalStateException("Technician has an active assignment");
-        tech.updateDetails(accreditationCode, specialty, email, phone, available, active);
+        tech.updateDetails(fullName, accreditationCode, specialty, email, phone, available, active);
         return technicianRepo.save(tech);
     }
 
